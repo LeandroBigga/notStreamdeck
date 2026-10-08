@@ -1,0 +1,26 @@
+package com.example.streamdeck.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class DeckProfile {
+
+    private String name;
+    private final List<DeckPage> pages = new ArrayList<>();
+
+    public DeckProfile(String name) {
+        this.name = name == null || name.isBlank() ? "Profil" : name.trim();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<DeckPage> getPages() {
+        return pages;
+    }
+
+    public void addPage(DeckPage page) {
+        if (page != null) pages.add(page);
+    }
+}

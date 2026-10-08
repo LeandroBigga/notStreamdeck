@@ -6,11 +6,12 @@ import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.model.Menu;
 import com.example.streamdeck.action.ui.component.Theme;
 import com.example.streamdeck.service.AppConfig;
+import com.example.streamdeck.service.AudioManager;
 import com.example.streamdeck.service.MenuManager;
 import com.example.streamdeck.service.MenuPersistence;
-import com.example.streamdeck.util.ProcessUtils;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -28,6 +29,8 @@ public class AppSelectionDialog {
     public static AppConfig show(Stage owner) {
 
         Stage dialog = new Stage();
+        dialog.initOwner(HelloApplication.getMainStage());   // NEU
+        dialog.setAlwaysOnTop(true);                          // NEU
         dialog.initOwner(owner);
         dialog.initModality(Modality.APPLICATION_MODAL);
         dialog.setTitle("App auswählen");
@@ -37,6 +40,7 @@ public class AppSelectionDialog {
 
         TextField processField = new TextField();
         TextField argsField = new TextField();
+
 
         Button browseBtn = new Button("Durchsuchen");
         Button saveBtn = new Button("Speichern");
@@ -101,24 +105,22 @@ public class AppSelectionDialog {
 
         return result[0];
     }
+
     public static void open(StreamButton button, String iconPath) {
 
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());
+        stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("App auswählen");
-
-        // Prozesse holen
-        List<String> processes = ProcessUtils.getRunningProcesses();
-
-        // Alphabetisch sortieren
-        processes.sort(String::compareToIgnoreCase);
 
         TextField searchField = new TextField();
         searchField.setPromptText("Suchen...");
 
-        FilteredList<String> filtered =
-                new FilteredList<>(FXCollections.observableArrayList(processes));
+        var appItems = FXCollections.<String>observableArrayList();
+        FilteredList<String> filtered = new FilteredList<>(appItems);
 
         ListView<String> listView = new ListView<>(filtered);
+        Label statusLabel = new Label("Lade Audio-Apps …");
 
         // Live Suche
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -129,6 +131,7 @@ public class AppSelectionDialog {
 
         Button assign = new Button("Zuweisen");
         assign.setMaxWidth(Double.MAX_VALUE);
+        assign.setDisable(true);
 
         assign.setOnAction(e -> {
 
@@ -147,12 +150,34 @@ public class AppSelectionDialog {
             stage.close();
         });
 
-        VBox layout = new VBox(10, searchField, listView, assign);
+        Task<List<String>> loadApps = new Task<>() {
+            @Override
+            protected List<String> call() throws Exception {
+                return AudioManager.listAudioProcesses().stream()
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .toList();
+            }
+        };
+        loadApps.setOnSucceeded(event -> {
+            appItems.setAll(loadApps.getValue());
+            statusLabel.setText(loadApps.getValue().isEmpty()
+                    ? "Keine aktiven Audio-Apps gefunden."
+                    : loadApps.getValue().size() + " Audio-Apps gefunden.");
+            assign.setDisable(loadApps.getValue().isEmpty());
+        });
+        loadApps.setOnFailed(event -> statusLabel.setText(
+                "Audio-Apps konnten nicht geladen werden: "
+                        + loadApps.getException().getMessage()));
+
+        VBox layout = new VBox(10, statusLabel, searchField, listView, assign);
         layout.setPadding(new Insets(15));
         layout.setStyle("-fx-background-color: #121212;");
         Scene scene = new Scene(layout, 350, 400);
         Theme.apply(scene);
         stage.setScene(scene);
         stage.show();
+        Thread loader = new Thread(loadApps, "audio-app-list-loader");
+        loader.setDaemon(true);
+        loader.start();
     }
 }

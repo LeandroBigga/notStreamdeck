@@ -1,28 +1,60 @@
 package com.example.streamdeck.service;
 
 import com.example.streamdeck.action.app.OpenAppAction;
+import com.example.streamdeck.action.app.AppLaunchAction;
 import com.example.streamdeck.action.audio.SelectAppVolumeAction;
 import com.example.streamdeck.action.audio.SoundAction;
+import com.example.streamdeck.action.audio.VolumeAction;
+import com.example.streamdeck.action.obs.ObsSceneSwitchAction;
 import com.example.streamdeck.action.spotify.SpotifyControlAction;
 import com.example.streamdeck.model.*;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 
-import java.io.FileWriter;
-import java.io.FileReader;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class MenuPersistence {
 
     private static final String FILE = "menu.json";
+    private static final Path FILE_PATH = Path.of(FILE);
+    private static final Path TEMP_FILE_PATH = Path.of(FILE + ".tmp");
     private static final Gson gson = new Gson();
 
     // ===== SAVE =====
     public static void save(Menu rootMenu) {
+        DeckState state = MenuManager.getDeckState();
+        if (state == null) state = DeckState.createDefault(rootMenu);
+        if (rootMenu != null) state.getActivePage().setMenu(rootMenu);
+        saveState(state);
+    }
 
-        try (FileWriter writer = new FileWriter(FILE)) {
+    public static void saveState(DeckState state) {
+        if (state == null) return;
+        state.normalize();
 
-            SerializableMenu serializable = convertMenu(rootMenu);
+        try (Writer writer = Files.newBufferedWriter(TEMP_FILE_PATH)) {
+            SerializableDeckState serializable = convertDeckState(state);
             gson.toJson(serializable, writer);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
 
+        try {
+            try {
+                Files.move(TEMP_FILE_PATH, FILE_PATH,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(TEMP_FILE_PATH, FILE_PATH,
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -30,17 +62,69 @@ public class MenuPersistence {
 
     // ===== LOAD =====
     public static Menu load() {
+        return loadState().getActivePage().getMenu();
+    }
 
-        try (FileReader reader = new FileReader(FILE)) {
-
-            SerializableMenu data =
-                    gson.fromJson(reader, SerializableMenu.class);
-
-            return convertToMenu(data);
-
+    public static DeckState loadState() {
+        try (Reader reader = Files.newBufferedReader(FILE_PATH)) {
+            JsonElement root = JsonParser.parseReader(reader);
+            if (root != null && root.isJsonObject()
+                    && root.getAsJsonObject().has("profiles")) {
+                SerializableDeckState data = gson.fromJson(root, SerializableDeckState.class);
+                return convertToDeckState(data);
+            }
+            SerializableMenu legacyMenu = gson.fromJson(root, SerializableMenu.class);
+            return DeckState.createDefault(convertToMenu(legacyMenu));
         } catch (Exception e) {
-            return new Menu(); // falls Datei nicht existiert
+            return DeckState.createDefault(new Menu());
         }
+    }
+
+    private static SerializableDeckState convertDeckState(DeckState state) {
+        SerializableDeckState serializable = new SerializableDeckState();
+        serializable.activeProfileIndex = state.getActiveProfileIndex();
+        serializable.activePageIndex = state.getActivePageIndex();
+        serializable.profiles = new SerializableProfile[state.getProfiles().size()];
+
+        for (int profileIndex = 0; profileIndex < state.getProfiles().size(); profileIndex++) {
+            DeckProfile profile = state.getProfiles().get(profileIndex);
+            SerializableProfile serializableProfile = new SerializableProfile();
+            serializableProfile.name = profile.getName();
+            serializableProfile.pages = new SerializablePage[profile.getPages().size()];
+            for (int pageIndex = 0; pageIndex < profile.getPages().size(); pageIndex++) {
+                DeckPage page = profile.getPages().get(pageIndex);
+                SerializablePage serializablePage = new SerializablePage();
+                serializablePage.name = page.getName();
+                serializablePage.menu = convertMenu(page.getMenu());
+                serializableProfile.pages[pageIndex] = serializablePage;
+            }
+            serializable.profiles[profileIndex] = serializableProfile;
+        }
+        return serializable;
+    }
+
+    private static DeckState convertToDeckState(SerializableDeckState serializable) {
+        if (serializable == null || serializable.profiles == null) {
+            return DeckState.createDefault(new Menu());
+        }
+
+        DeckState state = new DeckState();
+        for (SerializableProfile serializableProfile : serializable.profiles) {
+            if (serializableProfile == null) continue;
+            DeckProfile profile = new DeckProfile(serializableProfile.name);
+            if (serializableProfile.pages != null) {
+                for (SerializablePage serializablePage : serializableProfile.pages) {
+                    if (serializablePage == null) continue;
+                    profile.addPage(new DeckPage(serializablePage.name,
+                            convertToMenu(serializablePage.menu)));
+                }
+            }
+            state.getProfiles().add(profile);
+        }
+        state.setActiveProfileIndex(serializable.activeProfileIndex);
+        state.setActivePageIndex(serializable.activePageIndex);
+        state.normalize();
+        return state;
     }
 
     // ==============================
@@ -61,6 +145,7 @@ public class MenuPersistence {
             if (item instanceof Folder folder) {
                 si.type = "folder";
                 si.label = folder.getLabel();
+                si.iconPath = folder.getIconPath();
                 si.submenu = convertMenu(folder.getSubmenu());
             }
 
@@ -87,6 +172,19 @@ public class MenuPersistence {
                 si.spotifyCommand = spotify.getCommand().name();
                 si.iconPath = spotify.getIconPath();
             }
+            else if (item instanceof ObsSceneSwitchAction obs) {
+                si.type = "obs";
+                si.sceneName = obs.getSceneName();
+                si.iconPath = obs.getIconPath();
+            }
+            else if (item instanceof AppLaunchAction app) {
+                si.type = "launch";
+                si.exePath = app.getPath();
+            }
+            else if (item instanceof VolumeAction volume) {
+                si.type = "volumeChange";
+                si.volumeChange = volume.getVolumeChange();
+            }
 
             sm.items[i] = si;
         }
@@ -100,14 +198,16 @@ public class MenuPersistence {
         Menu menu = new Menu();
         if (sm == null) return menu;
 
-        for (int i = 0; i < 12; i++) {
+        if (sm.items == null) return menu;
+
+        for (int i = 0; i < Math.min(12, sm.items.length); i++) {
 
             SerializableItem si = sm.items[i];
             if (si == null) continue;
 
             if ("folder".equals(si.type)) {
 
-                Folder folder = new Folder(si.label);
+                Folder folder = new Folder(si.label, si.iconPath);
                 Menu sub = convertToMenu(si.submenu);
 
                 for (int j = 0; j < 12; j++) {
@@ -139,9 +239,24 @@ public class MenuPersistence {
             }
 
             else if ("spotify".equals(si.type)) {
-                SpotifyControlAction.Command cmd =
-                        SpotifyControlAction.Command.valueOf(si.spotifyCommand);
-                menu.setItem(i, new SpotifyControlAction(cmd, si.iconPath));
+                try {
+                    SpotifyControlAction.Command cmd =
+                            SpotifyControlAction.Command.valueOf(si.spotifyCommand);
+                    menu.setItem(i, new SpotifyControlAction(cmd, si.iconPath));
+                } catch (IllegalArgumentException | NullPointerException ignored) {
+                    // Ignore invalid action data and keep loading the remaining menu.
+                }
+            }
+            else if ("obs".equals(si.type)) {
+                if (si.sceneName != null && !si.sceneName.isBlank()) {
+                    menu.setItem(i, new ObsSceneSwitchAction(si.sceneName, si.iconPath));
+                }
+            }
+            else if ("launch".equals(si.type)) {
+                menu.setItem(i, new AppLaunchAction(si.exePath));
+            }
+            else if ("volumeChange".equals(si.type)) {
+                menu.setItem(i, new VolumeAction(si.volumeChange));
             }
 
 

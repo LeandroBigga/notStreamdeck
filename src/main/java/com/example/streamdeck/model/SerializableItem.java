@@ -8,6 +8,8 @@ public class SerializableItem {
     public String exePath;
     public String iconPath;
     public String spotifyCommand;
+    public String sceneName;
+    public int volumeChange;
     public SerializableMenu submenu;
 
 }

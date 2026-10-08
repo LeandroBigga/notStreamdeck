@@ -1,12 +1,17 @@
 package com.example.streamdeck.ui.dialog;
 
+import com.example.streamdeck.HelloApplication;
 import com.example.streamdeck.action.app.AppLaunchAction;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.action.ui.component.Theme;
 import com.example.streamdeck.action.audio.VolumeAction;
+import com.example.streamdeck.model.DeckItem;
+import com.example.streamdeck.service.MenuManager;
+import com.example.streamdeck.service.MenuPersistence;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class ActionConfigDialog {
@@ -14,6 +19,9 @@ public class ActionConfigDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.setAlwaysOnTop(true);                          // NEU
+        stage.initModality(Modality.APPLICATION_MODAL);
         VBox root = new VBox(10);
 
         ComboBox<String> actionType = new ComboBox<>();
@@ -30,17 +38,18 @@ public class ActionConfigDialog {
 
             if (selected == null) return;
 
-            if (selected.equals("Volume +10")) {
-                button.setAction(new VolumeAction(10));
-            }
+            DeckItem action = switch (selected) {
+                case "Volume +10" -> new VolumeAction(10);
+                case "Volume -10" -> new VolumeAction(-10);
+                case "Launch App" -> new AppLaunchAction(appPath.getText().trim());
+                default -> null;
+            };
 
-            if (selected.equals("Volume -10")) {
-                button.setAction(new VolumeAction(-10));
-            }
+            if (action == null) return;
 
-            if (selected.equals("Launch App")) {
-                button.setAction(new AppLaunchAction(appPath.getText()));
-            }
+            MenuManager.getCurrentMenu().setItem(button.getId() - 1, action);
+            button.update(action);
+            MenuPersistence.save(MenuManager.getRootMenu());
 
             stage.close();
         });

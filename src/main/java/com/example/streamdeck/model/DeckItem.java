@@ -6,6 +6,10 @@ public interface DeckItem {
 
     String getLabel();
 
+    default String getDescription() {
+        return getLabel();
+    }
+
     default String getIconPath() {
         return null;
     }

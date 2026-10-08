@@ -1,6 +1,5 @@
 package com.example.streamdeck.action.ui.component;
 
-import com.example.streamdeck.action.ButtonAction;
 import com.example.streamdeck.action.ui.BackAction;
 import com.example.streamdeck.model.DeckItem;
 import com.example.streamdeck.service.MenuManager;
@@ -29,7 +28,7 @@ public class StreamButton {
 
     private final DropShadow glow;
 
-    private ButtonAction action;
+    private DeckItem action;
 
     public StreamButton(int id) {
         this.id = id;
@@ -62,9 +61,8 @@ public class StreamButton {
         // UI Klick → Konfiguration öffnen
         view.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY) {
-                DeckItem item = MenuManager.getCurrentMenu().getItem(id - 1);
-                if (item != null) {
-                    item.execute();
+                if (action != null) {
+                    action.execute();
                 } else {
                     ConfigDialog.open(this);
                 }
@@ -163,6 +161,7 @@ public class StreamButton {
     }
 
     public void update(DeckItem item) {
+        action = item;
 
         if (item == null) {
             label.setText("+");
@@ -187,7 +186,7 @@ public class StreamButton {
     }
 
 
-    public void setAction(ButtonAction action) {
+    public void setAction(DeckItem action) {
         this.action = action;
     }
     public void setIcon(Image img) {

@@ -1,12 +1,11 @@
 package com.example.streamdeck.action.spotify;
 
-import com.example.streamdeck.action.ButtonAction;
 import com.example.streamdeck.model.DeckItem;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.win32.W32APIOptions;
 
-public class SpotifyControlAction implements DeckItem, ButtonAction {
+public class SpotifyControlAction implements DeckItem {
 
     public enum Command {
         PLAY_PAUSE,

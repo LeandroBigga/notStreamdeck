@@ -1,11 +1,10 @@
 package com.example.streamdeck.action.app;
 
-import com.example.streamdeck.action.ButtonAction;
 import com.example.streamdeck.model.DeckItem;
 
 import java.io.File;
 
-public class OpenAppAction implements DeckItem, ButtonAction {
+public class OpenAppAction implements DeckItem {
 
     private final String exePath;
     private final String iconPath; // muss persistiert werden
@@ -36,7 +35,7 @@ public class OpenAppAction implements DeckItem, ButtonAction {
         return iconPath; // Path wird jetzt aus JSON geladen
     }
 
-    // ===== ButtonAction =====
+    // ===== Action description =====
     @Override
     public String getDescription() {
         return "Open App: " + getLabel();

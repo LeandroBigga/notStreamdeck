@@ -2,7 +2,6 @@ package com.example.streamdeck.ui.dialog;
 
 import com.example.streamdeck.*;
 import com.example.streamdeck.action.ui.component.StreamButton;
-import com.example.streamdeck.action.ButtonAction;
 import com.example.streamdeck.action.ui.BackAction;
 import com.example.streamdeck.model.DeckItem;
 import com.example.streamdeck.service.MenuManager;
@@ -38,6 +37,8 @@ public class FolderCreationDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Ordner erstellen");
 

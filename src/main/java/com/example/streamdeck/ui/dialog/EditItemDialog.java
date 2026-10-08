@@ -22,6 +22,8 @@ public class EditItemDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Button bearbeiten");
 

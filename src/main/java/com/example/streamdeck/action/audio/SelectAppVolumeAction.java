@@ -16,8 +16,7 @@ public class SelectAppVolumeAction implements DeckItem {
     @Override
     public void execute() {
         AudioManager.setTargetProcess(processName);
-        HelloApplication.updateStatus("Controlling: " + processName);
-        System.out.println("NOW CONTROLLING: " + processName);
+        HelloApplication.updateTargetStatus(processName);
     }
     public SelectAppVolumeAction(String processName) {
         this(processName, null);

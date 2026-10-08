@@ -1,5 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
+import com.example.streamdeck.HelloApplication;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.model.DeckItem;
 import com.example.streamdeck.action.ui.component.Theme;
@@ -26,6 +27,8 @@ public class ConfigDialog {
 
         // ===== WENN LEER → NORMALER CONFIG DIALOG =====
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Button konfigurieren");
 

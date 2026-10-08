@@ -1,8 +1,8 @@
 package com.example.streamdeck.action.audio;
 
-import com.example.streamdeck.action.ButtonAction;
+import com.example.streamdeck.model.DeckItem;
 
-public class VolumeAction implements ButtonAction {
+public class VolumeAction implements DeckItem {
 
     private final int volumeChange;
 
@@ -19,5 +19,14 @@ public class VolumeAction implements ButtonAction {
     @Override
     public String getDescription() {
         return "Volume " + (volumeChange > 0 ? "+" : "") + volumeChange;
+    }
+
+    @Override
+    public String getLabel() {
+        return getDescription();
+    }
+
+    public int getVolumeChange() {
+        return volumeChange;
     }
 }

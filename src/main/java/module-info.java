@@ -8,7 +8,7 @@ module com.example.streamdeck {
     requires com.sun.jna.platform;
     requires com.sun.jna;
     requires javafx.swing;
-
+    requires client;
 
 
     opens com.example.streamdeck to javafx.fxml;

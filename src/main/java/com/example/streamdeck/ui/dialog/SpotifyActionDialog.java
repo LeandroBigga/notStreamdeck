@@ -1,5 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
+import com.example.streamdeck.HelloApplication;
 import com.example.streamdeck.action.spotify.SpotifyControlAction;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.action.ui.component.Theme;
@@ -18,6 +19,8 @@ public class SpotifyActionDialog {
     public static void open(StreamButton button, String iconPath) {
 
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Spotify Aktion wählen");
 

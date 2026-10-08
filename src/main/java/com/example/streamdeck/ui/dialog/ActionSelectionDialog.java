@@ -1,5 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
+import com.example.streamdeck.HelloApplication;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.action.ui.component.Theme;
 import javafx.geometry.Insets;
@@ -14,6 +15,8 @@ public class ActionSelectionDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
+        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.setAlwaysOnTop(true);                          // NEU
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Aktion auswählen");
 
@@ -47,7 +50,7 @@ public class ActionSelectionDialog {
 
         // App Lautstärke
         volumeBtn.setOnAction(e -> {
-            AppSelectionDialog.open(button, selectedIcon[0]); // vorhandene Methode nutzen
+            AppSelectionDialog.open(button, selectedIcon[0]);
             stage.close();
         });
 
@@ -62,13 +65,20 @@ public class ActionSelectionDialog {
             SpotifyActionDialog.open(button, selectedIcon[0]); // Icon jetzt mitgeben
             stage.close();
         });
+        Button obsBtn = new Button("OBS Szene wechseln");
+        obsBtn.setMaxWidth(Double.MAX_VALUE);
 
+        obsBtn.setOnAction(e -> {
+            ObsSceneDialog.open(button, selectedIcon[0]);
+            stage.close();
+        });
         VBox layout = new VBox(15,
                 chooseIconBtn,
                 openAppBtn,
                 volumeBtn,
                 soundBtn,
-                spotifyBtn
+                spotifyBtn,
+                obsBtn
         );
 
         layout.setPadding(new Insets(20));
