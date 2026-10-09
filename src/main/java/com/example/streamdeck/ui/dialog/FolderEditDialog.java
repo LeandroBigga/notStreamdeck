@@ -1,6 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.action.ui.component.Theme;
 import com.example.streamdeck.model.Folder;
 import com.example.streamdeck.service.MenuManager;
@@ -18,7 +18,7 @@ public class FolderEditDialog {
 
     public static void open(Folder folder) {
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());
+        stage.initOwner(StreamDeckApplication.getMainStage());
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Ordner bearbeiten");
 
@@ -40,7 +40,7 @@ public class FolderEditDialog {
             folder.setName(name);
             folder.setIconPath(iconPath[0]);
             MenuPersistence.save(MenuManager.getRootMenu());
-            HelloApplication.refreshUI();
+            StreamDeckApplication.refreshUI();
             stage.close();
         });
 

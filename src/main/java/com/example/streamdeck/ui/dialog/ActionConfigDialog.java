@@ -1,6 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.action.app.AppLaunchAction;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.action.ui.component.Theme;
@@ -19,7 +19,7 @@ public class ActionConfigDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.initOwner(StreamDeckApplication.getMainStage());   // NEU
         stage.setAlwaysOnTop(true);                          // NEU
         stage.initModality(Modality.APPLICATION_MODAL);
         VBox root = new VBox(10);

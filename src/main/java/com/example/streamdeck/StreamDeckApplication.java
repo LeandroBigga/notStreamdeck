@@ -32,13 +32,13 @@ import javafx.animation.Timeline;
 import javafx.util.Duration;
 
 
-public class HelloApplication extends Application {
+public class StreamDeckApplication extends Application {
 
     private Rectangle sliderBackground;
     private Rectangle sliderFill;
     StreamButton[] buttons = new StreamButton[12];
     private double smoothedSlider = 0;
-    private static HelloApplication instance;
+    private static StreamDeckApplication instance;
     private static Stage mainStage;
     private javafx.scene.control.Label statusLabel;
     private javafx.scene.control.Label feedbackLabel;

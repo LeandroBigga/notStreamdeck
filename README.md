@@ -28,7 +28,7 @@ Eine Windows-Anwendung mit JavaFX als konfigurierbares Stream Deck für Apps, Au
 
 ```text
 src/main/java/com/example/streamdeck/
-├── HelloApplication.java       # JavaFX-Anwendung, Oberfläche und Pico-Ereignisse
+├── StreamDeckApplication.java       # JavaFX-Anwendung, Oberfläche und Pico-Ereignisse
 ├── action/                     # Deck-Aktionen
 ├── model/                      # Buttons, Menüs, Profile und Seiten
 ├── service/                    # Persistenz, Navigation, Audio, OBS und Pico-Serial

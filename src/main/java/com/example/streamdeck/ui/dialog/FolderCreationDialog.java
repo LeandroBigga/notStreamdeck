@@ -37,7 +37,7 @@ public class FolderCreationDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.initOwner(StreamDeckApplication.getMainStage());   // NEU
         stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Ordner erstellen");
@@ -72,7 +72,7 @@ public class FolderCreationDialog {
                 current.setItem(button.getId() - 1, folder);
                 MenuPersistence.save(MenuManager.getRootMenu());
 
-                HelloApplication.refreshUI();
+                StreamDeckApplication.refreshUI();
                 stage.close();
             }
         });

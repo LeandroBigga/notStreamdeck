@@ -29,7 +29,7 @@ public class AppSelectionDialog {
     public static AppConfig show(Stage owner) {
 
         Stage dialog = new Stage();
-        dialog.initOwner(HelloApplication.getMainStage());   // NEU
+        dialog.initOwner(StreamDeckApplication.getMainStage());   // NEU
         dialog.setAlwaysOnTop(true);                          // NEU
         dialog.initOwner(owner);
         dialog.initModality(Modality.APPLICATION_MODAL);
@@ -109,7 +109,7 @@ public class AppSelectionDialog {
     public static void open(StreamButton button, String iconPath) {
 
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());
+        stage.initOwner(StreamDeckApplication.getMainStage());
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("App auswählen");
 
@@ -145,7 +145,7 @@ public class AppSelectionDialog {
             current.setItem(button.getId() - 1, action);
 
             MenuPersistence.save(MenuManager.getRootMenu());
-            HelloApplication.refreshUI();
+            StreamDeckApplication.refreshUI();
 
             stage.close();
         });

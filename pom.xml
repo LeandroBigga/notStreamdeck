@@ -106,7 +106,7 @@
                         <id>default-cli</id>
                         <configuration>
                             <addModules>javafx.controls,javafx.media,javafx.swing</addModules>
-                            <mainClass>com.example.streamdeck/com.example.streamdeck.HelloApplication</mainClass>
+                            <mainClass>com.example.streamdeck/com.example.streamdeck.StreamDeckApplication</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

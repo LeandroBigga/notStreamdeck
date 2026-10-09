@@ -24,7 +24,7 @@ public class EditItemDialog {
     public static void open(StreamButton button) {
 
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.initOwner(StreamDeckApplication.getMainStage());   // NEU
         stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Button bearbeiten");
@@ -82,7 +82,7 @@ public class EditItemDialog {
                             .setItem(button.getId() - 1, newItem);
 
                     MenuPersistence.save(MenuManager.getRootMenu());
-                    HelloApplication.refreshUI();
+                    StreamDeckApplication.refreshUI();
                 }
             });
 
@@ -96,7 +96,7 @@ public class EditItemDialog {
                     .setItem(button.getId() - 1, null);
 
             MenuPersistence.save(MenuManager.getRootMenu());
-            HelloApplication.refreshUI();
+            StreamDeckApplication.refreshUI();
 
             stage.close();
         });

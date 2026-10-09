@@ -36,7 +36,7 @@ public class SoundSelectionDialog {
             current.setItem(button.getId() - 1, action);
             MenuPersistence.save(MenuManager.getRootMenu());
 
-            HelloApplication.refreshUI();
+            StreamDeckApplication.refreshUI();
         }
     }
 }

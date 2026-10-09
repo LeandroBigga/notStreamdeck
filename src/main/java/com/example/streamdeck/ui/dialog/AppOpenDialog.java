@@ -60,7 +60,7 @@ public class AppOpenDialog {
             MenuPersistence.save(MenuManager.getRootMenu());
 
             // Status-Label aktualisieren
-            HelloApplication.updateStatus("Assigned App: " + file.getName());
+            StreamDeckApplication.updateStatus("Assigned App: " + file.getName());
         }
     }
 }

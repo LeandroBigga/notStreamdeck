@@ -1,6 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.action.obs.ObsSceneSwitchAction;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.action.ui.component.Theme;
@@ -37,7 +37,7 @@ public class ObsSceneDialog {
         }
 
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());
+        stage.initOwner(StreamDeckApplication.getMainStage());
         stage.setAlwaysOnTop(true);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("OBS Szene wählen");
@@ -88,7 +88,7 @@ public class ObsSceneDialog {
             current.setItem(button.getId() - 1, action);
             MenuPersistence.save(MenuManager.getRootMenu());
 
-            HelloApplication.refreshUI();
+            StreamDeckApplication.refreshUI();
 
             stage.close();
         });

@@ -1,7 +1,7 @@
 package com.example.streamdeck.service;
 
 import com.example.streamdeck.action.ui.BackAction;
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.model.DeckItem;
 import com.example.streamdeck.model.DeckPage;
 import com.example.streamdeck.model.DeckProfile;
@@ -80,7 +80,7 @@ public class MenuManager {
 
         activeProfile.setName(normalizedName);
         saveDeckState();
-        HelloApplication.refreshDeckSelectors();
+        StreamDeckApplication.refreshDeckSelectors();
         return true;
     }
 
@@ -121,7 +121,7 @@ public class MenuManager {
 
         activePage.setName(normalizedName);
         saveDeckState();
-        HelloApplication.refreshDeckSelectors();
+        StreamDeckApplication.refreshDeckSelectors();
         return true;
     }
 
@@ -148,8 +148,8 @@ public class MenuManager {
     private static void activateDeckSelection() {
         rootMenu = deckState.getActivePage().getMenu();
         currentMenu = rootMenu;
-        HelloApplication.refreshUI();
-        HelloApplication.refreshDeckSelectors();
+        StreamDeckApplication.refreshUI();
+        StreamDeckApplication.refreshDeckSelectors();
         saveDeckState();
     }
 
@@ -170,13 +170,13 @@ public class MenuManager {
             currentMenu.setItem(0, new BackAction());
         }
 
-        HelloApplication.refreshUI();
+        StreamDeckApplication.refreshUI();
     }
 
 
     public static void goBack() {
         currentMenu = rootMenu;
-        HelloApplication.refreshUI();
+        StreamDeckApplication.refreshUI();
     }
 
     public static Menu getCurrentMenu() {
@@ -206,7 +206,7 @@ public class MenuManager {
         currentMenu.setItem(sourceIndex, targetItem);
 
         MenuPersistence.save(rootMenu);
-        HelloApplication.refreshUI();
+        StreamDeckApplication.refreshUI();
 
         return true;
     }

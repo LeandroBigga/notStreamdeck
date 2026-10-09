@@ -1,6 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.action.ui.component.Theme;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -39,7 +39,7 @@ public class IconPickerDialog {
         Stage stage = new Stage();
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Icon auswählen");
-        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.initOwner(StreamDeckApplication.getMainStage());   // NEU
         stage.setAlwaysOnTop(true);
         FlowPane gallery = new FlowPane();
         gallery.setHgap(12);

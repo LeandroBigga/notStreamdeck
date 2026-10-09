@@ -1,6 +1,6 @@
 package com.example.streamdeck.ui.dialog;
 
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.action.ui.component.Theme;
 import javafx.geometry.Insets;
@@ -20,7 +20,7 @@ public class ActionSelectionDialog {
     public static void open(StreamButton button, String currentIconPath) {
 
         Stage stage = new Stage();
-        stage.initOwner(HelloApplication.getMainStage());   // NEU
+        stage.initOwner(StreamDeckApplication.getMainStage());   // NEU
         stage.setAlwaysOnTop(true);                          // NEU
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Aktion auswählen");

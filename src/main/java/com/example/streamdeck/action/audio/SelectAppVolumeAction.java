@@ -1,6 +1,6 @@
 package com.example.streamdeck.action.audio;
 
-import com.example.streamdeck.HelloApplication;
+import com.example.streamdeck.StreamDeckApplication;
 import com.example.streamdeck.model.DeckItem;
 import com.example.streamdeck.service.AudioManager;
 
@@ -16,7 +16,7 @@ public class SelectAppVolumeAction implements DeckItem {
     @Override
     public void execute() {
         AudioManager.setTargetProcess(processName);
-        HelloApplication.updateTargetStatus(processName);
+        StreamDeckApplication.updateTargetStatus(processName);
     }
     public SelectAppVolumeAction(String processName) {
         this(processName, null);
