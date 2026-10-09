@@ -4,7 +4,7 @@ import com.example.streamdeck.service.MenuManager;
 
 public class Folder implements DeckItem {
 
-    private final String name;
+    private String name;
     private final Menu submenu;
     private String iconPath;
 
@@ -22,6 +22,10 @@ public class Folder implements DeckItem {
 
     public Menu getSubmenu() {
         return submenu;
+    }
+
+    public void setName(String name) {
+        if (name != null && !name.isBlank()) this.name = name.trim();
     }
 
     @Override

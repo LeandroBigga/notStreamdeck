@@ -70,6 +70,35 @@ public class MenuManager {
         return true;
     }
 
+    public static boolean renameActiveProfile(String name) {
+        String normalizedName = normalizeName(name);
+        DeckProfile activeProfile = getActiveProfile();
+        List<String> otherNames = getProfiles().stream()
+                .filter(profile -> profile != activeProfile)
+                .map(DeckProfile::getName).toList();
+        if (normalizedName == null || nameExists(normalizedName, otherNames)) return false;
+
+        activeProfile.setName(normalizedName);
+        saveDeckState();
+        HelloApplication.refreshDeckSelectors();
+        return true;
+    }
+
+    public static boolean deleteActiveProfile() {
+        if (getProfiles().size() <= 1) return false;
+
+        int deletedIndex = deckState.getActiveProfileIndex();
+        getProfiles().remove(deletedIndex);
+        if (deletedIndex < deckState.getActiveProfileIndex()) {
+            deckState.setActiveProfileIndex(deckState.getActiveProfileIndex() - 1);
+        } else if (deletedIndex == deckState.getActiveProfileIndex()) {
+            deckState.setActiveProfileIndex(Math.min(deletedIndex, getProfiles().size() - 1));
+            deckState.setActivePageIndex(0);
+        }
+        activateDeckSelection();
+        return true;
+    }
+
     public static boolean addPage(String name) {
         String normalizedName = normalizeName(name);
         List<DeckPage> pages = getActiveProfile().getPages();
@@ -78,6 +107,31 @@ public class MenuManager {
 
         pages.add(new DeckPage(normalizedName, new Menu()));
         deckState.setActivePageIndex(pages.size() - 1);
+        activateDeckSelection();
+        return true;
+    }
+
+    public static boolean renameActivePage(String name) {
+        String normalizedName = normalizeName(name);
+        DeckPage activePage = getActivePage();
+        List<String> otherNames = getActiveProfile().getPages().stream()
+                .filter(page -> page != activePage)
+                .map(DeckPage::getName).toList();
+        if (normalizedName == null || nameExists(normalizedName, otherNames)) return false;
+
+        activePage.setName(normalizedName);
+        saveDeckState();
+        HelloApplication.refreshDeckSelectors();
+        return true;
+    }
+
+    public static boolean deleteActivePage() {
+        List<DeckPage> pages = getActiveProfile().getPages();
+        if (pages.size() <= 1) return false;
+
+        int deletedIndex = deckState.getActivePageIndex();
+        pages.remove(deletedIndex);
+        deckState.setActivePageIndex(Math.min(deletedIndex, pages.size() - 1));
         activateDeckSelection();
         return true;
     }
@@ -96,7 +150,11 @@ public class MenuManager {
         currentMenu = rootMenu;
         HelloApplication.refreshUI();
         HelloApplication.refreshDeckSelectors();
-        MenuPersistence.save(rootMenu);
+        saveDeckState();
+    }
+
+    private static void saveDeckState() {
+        MenuPersistence.saveState(deckState);
     }
 
     public static Menu getRootMenu() {

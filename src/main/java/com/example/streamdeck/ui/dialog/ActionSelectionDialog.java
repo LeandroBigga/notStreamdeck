@@ -14,13 +14,18 @@ public class ActionSelectionDialog {
 
     public static void open(StreamButton button) {
 
+        open(button, null);
+    }
+
+    public static void open(StreamButton button, String currentIconPath) {
+
         Stage stage = new Stage();
         stage.initOwner(HelloApplication.getMainStage());   // NEU
         stage.setAlwaysOnTop(true);                          // NEU
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Aktion auswählen");
 
-        final String[] selectedIcon = {null};
+        final String[] selectedIcon = {currentIconPath};
 
         Button chooseIconBtn = new Button("Icon wählen");
         Button openAppBtn = new Button("App öffnen");

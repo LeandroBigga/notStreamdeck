@@ -22,8 +22,7 @@ import java.nio.file.StandardCopyOption;
 public class MenuPersistence {
 
     private static final String FILE = "menu.json";
-    private static final Path FILE_PATH = Path.of(FILE);
-    private static final Path TEMP_FILE_PATH = Path.of(FILE + ".tmp");
+    private static final String FILE_PROPERTY = "streamdeck.menu.file";
     private static final Gson gson = new Gson();
 
     // ===== SAVE =====
@@ -38,7 +37,17 @@ public class MenuPersistence {
         if (state == null) return;
         state.normalize();
 
-        try (Writer writer = Files.newBufferedWriter(TEMP_FILE_PATH)) {
+        Path filePath = filePath();
+        Path temporaryPath = filePath.resolveSibling(filePath.getFileName() + ".tmp");
+        try {
+            Path parent = filePath.getParent();
+            if (parent != null) Files.createDirectories(parent);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+
+        try (Writer writer = Files.newBufferedWriter(temporaryPath)) {
             SerializableDeckState serializable = convertDeckState(state);
             gson.toJson(serializable, writer);
         } catch (Exception e) {
@@ -48,11 +57,11 @@ public class MenuPersistence {
 
         try {
             try {
-                Files.move(TEMP_FILE_PATH, FILE_PATH,
+                Files.move(temporaryPath, filePath,
                         StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException ignored) {
-                Files.move(TEMP_FILE_PATH, FILE_PATH,
+                Files.move(temporaryPath, filePath,
                         StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (Exception e) {
@@ -66,7 +75,7 @@ public class MenuPersistence {
     }
 
     public static DeckState loadState() {
-        try (Reader reader = Files.newBufferedReader(FILE_PATH)) {
+        try (Reader reader = Files.newBufferedReader(filePath())) {
             JsonElement root = JsonParser.parseReader(reader);
             if (root != null && root.isJsonObject()
                     && root.getAsJsonObject().has("profiles")) {
@@ -266,7 +275,11 @@ public class MenuPersistence {
     }
 
     public static boolean exists() {
-        return new java.io.File(FILE).exists();
+        return Files.isRegularFile(filePath());
+    }
+
+    private static Path filePath() {
+        return Path.of(System.getProperty(FILE_PROPERTY, FILE));
     }
 
 }

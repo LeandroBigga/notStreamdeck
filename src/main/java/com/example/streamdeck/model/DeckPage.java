@@ -14,6 +14,10 @@ public class DeckPage {
         return name;
     }
 
+    public void setName(String name) {
+        if (name != null && !name.isBlank()) this.name = name.trim();
+    }
+
     public Menu getMenu() {
         return menu;
     }

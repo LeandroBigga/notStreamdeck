@@ -5,8 +5,10 @@ import com.example.streamdeck.action.app.OpenAppAction;
 import com.example.streamdeck.action.audio.SelectAppVolumeAction;
 import com.example.streamdeck.action.audio.SoundAction;
 import com.example.streamdeck.action.spotify.SpotifyControlAction;
+import com.example.streamdeck.action.obs.ObsSceneSwitchAction;
 import com.example.streamdeck.action.ui.component.StreamButton;
 import com.example.streamdeck.model.DeckItem;
+import com.example.streamdeck.model.Folder;
 import com.example.streamdeck.action.ui.component.Theme;
 import com.example.streamdeck.service.MenuManager;
 import com.example.streamdeck.service.MenuPersistence;
@@ -27,6 +29,18 @@ public class EditItemDialog {
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Button bearbeiten");
 
+        DeckItem item = MenuManager.getCurrentMenu().getItem(button.getId() - 1);
+        Button edit = new Button(item instanceof Folder ? "Ordner bearbeiten" : "Aktion ändern");
+        edit.setMaxWidth(Double.MAX_VALUE);
+        edit.setOnAction(e -> {
+            if (item instanceof Folder folder) {
+                FolderEditDialog.open(folder);
+            } else {
+                ActionSelectionDialog.open(button, item == null ? null : item.getIconPath());
+            }
+            stage.close();
+        });
+
         Button changeIcon = new Button("Icon ändern");
         Button clear = new Button("Clear (Löschen)");
         Button cancel = new Button("Abbrechen");
@@ -34,9 +48,6 @@ public class EditItemDialog {
         changeIcon.setMaxWidth(Double.MAX_VALUE);
         clear.setMaxWidth(Double.MAX_VALUE);
         cancel.setMaxWidth(Double.MAX_VALUE);
-
-        DeckItem item =
-                MenuManager.getCurrentMenu().getItem(button.getId() - 1);
 
         // ===== ICON ÄNDERN =====
         changeIcon.setOnAction(e -> {
@@ -61,6 +72,9 @@ public class EditItemDialog {
 
                 else if (item instanceof SpotifyControlAction spotify) {
                     newItem = new SpotifyControlAction(spotify.getCommand(), iconPath);
+                }
+                else if (item instanceof ObsSceneSwitchAction obs) {
+                    newItem = new ObsSceneSwitchAction(obs.getSceneName(), iconPath);
                 }
 
                 if (newItem != null) {
@@ -89,7 +103,7 @@ public class EditItemDialog {
 
         cancel.setOnAction(e -> stage.close());
 
-        VBox layout = new VBox(15, changeIcon, clear, cancel);
+        VBox layout = new VBox(15, edit, changeIcon, clear, cancel);
         layout.setPadding(new Insets(20));
         Scene scene = new Scene(layout, 250, 180);
         Theme.apply(scene);

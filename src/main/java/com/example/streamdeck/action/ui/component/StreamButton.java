@@ -2,6 +2,7 @@ package com.example.streamdeck.action.ui.component;
 
 import com.example.streamdeck.action.ui.BackAction;
 import com.example.streamdeck.model.DeckItem;
+import com.example.streamdeck.model.Folder;
 import com.example.streamdeck.service.MenuManager;
 import com.example.streamdeck.ui.dialog.ConfigDialog;
 import javafx.animation.PauseTransition;
@@ -16,6 +17,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
+import javafx.scene.text.Font;
 import javafx.util.Duration;
 public class StreamButton {
 
@@ -34,27 +36,30 @@ public class StreamButton {
         this.id = id;
 
         // Hintergrund
-        background = new Rectangle(90, 90);
-        background.setArcWidth(15);
-        background.setArcHeight(15);
-        background.setFill(Color.web("#1f1f1f"));
+        background = new Rectangle(106, 106);
+        background.setArcWidth(14);
+        background.setArcHeight(14);
+        background.getStyleClass().add("deck-key-surface");
 
-        iconView.setFitWidth(60);
-        iconView.setFitHeight(60);
+        iconView.setFitWidth(68);
+        iconView.setFitHeight(68);
 
         // Text
         label = new Text("");
         label.setFill(Color.WHITE);
+        label.setFont(Font.font("Segoe UI", 12));
 
         // StackPane enthält beides
         view = new StackPane(background, iconView, label);
+        view.getStyleClass().add("deck-key");
+        view.setPrefSize(110, 110);
 
 
         // Glow Effekt
         glow = new DropShadow();
-        glow.setColor(Color.web("#00ffaa"));
-        glow.setRadius(40);
-        glow.setSpread(0.7);
+        glow.setColor(Color.web("#00a8e0"));
+        glow.setRadius(18);
+        glow.setSpread(0.12);
 
         enableDragAndDrop();
 
@@ -104,8 +109,7 @@ public class StreamButton {
 
                 if (!(targetItem instanceof BackAction)) {
                     event.acceptTransferModes(TransferMode.MOVE);
-                    background.setStroke(Color.web("#00ffaa"));
-                    background.setStrokeWidth(3);
+                    setDropTargetMarker(true);
                 }
             }
 
@@ -113,7 +117,8 @@ public class StreamButton {
         });
 
         view.setOnDragExited(event -> {
-            background.setStroke(null);
+            setDropTargetMarker(false);
+            restoreOutline();
             event.consume();
         });
 
@@ -137,14 +142,16 @@ public class StreamButton {
                 }
             }
 
-            background.setStroke(null);
+            setDropTargetMarker(false);
+            restoreOutline();
             event.setDropCompleted(success);
             event.consume();
         });
 
         view.setOnDragDone(event -> {
             view.setOpacity(1.0);
-            background.setStroke(null);
+            setDropTargetMarker(false);
+            restoreOutline();
             event.consume();
         });
     }
@@ -162,6 +169,7 @@ public class StreamButton {
 
     public void update(DeckItem item) {
         action = item;
+        restoreOutline();
 
         if (item == null) {
             label.setText("+");
@@ -185,6 +193,24 @@ public class StreamButton {
 
     }
 
+    private void restoreOutline() {
+        boolean folder = action instanceof Folder;
+        view.getStyleClass().remove("folder-key");
+        if (folder) view.getStyleClass().add("folder-key");
+    }
+
+    private void setDropTargetMarker(boolean active) {
+        if (active) {
+            if (!view.getStyleClass().contains("drop-target")) {
+                view.getStyleClass().add("drop-target");
+            }
+            return;
+        }
+        while (view.getStyleClass().remove("drop-target")) {
+            // Clear any duplicate markers left by repeated drag-over events.
+        }
+    }
+
 
     public void setAction(DeckItem action) {
         this.action = action;
@@ -200,12 +226,12 @@ public class StreamButton {
 
     public void press() {
         background.setEffect(glow);
-        background.setFill(Color.web("#2a2a2a"));
+        background.setFill(Color.web("#34383d"));
     }
 
     public void release() {
         background.setEffect(null);
-        background.setFill(Color.web("#1f1f1f"));
+        background.setFill(Color.web("#25282c"));
     }
 
     public void activate() {
@@ -217,7 +243,7 @@ public class StreamButton {
 
         pause.setOnFinished(e -> {
             background.setEffect(null);
-            background.setFill(Color.web("#1f1f1f"));
+            background.setFill(Color.web("#25282c"));
         });
 
         pause.play();

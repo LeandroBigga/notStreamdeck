@@ -13,14 +13,18 @@ import com.example.streamdeck.service.ObsManager;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.layout.*;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -39,9 +43,13 @@ public class HelloApplication extends Application {
     private javafx.scene.control.Label statusLabel;
     private javafx.scene.control.Label feedbackLabel;
     private javafx.scene.control.Label picoStatusLabel;
+    private Circle picoStatusIndicator;
     private PicoSerialService picoSerialService;
     private ComboBox<String> profileSelector;
     private ComboBox<String> pageSelector;
+    private Button previousPageButton;
+    private Button nextPageButton;
+    private Label pageIndicatorLabel;
     private boolean refreshingDeckSelectors;
 
 
@@ -52,31 +60,78 @@ public class HelloApplication extends Application {
         // ===== DARK BACKGROUND =====
         BorderPane mainRoot = new BorderPane();
         statusLabel = new javafx.scene.control.Label("Lautstärke-Ziel: keine App ausgewählt");
-        statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 13px;");
+        statusLabel.getStyleClass().add("target-status");
         feedbackLabel = new Label("Bereit");
-        feedbackLabel.setStyle("-fx-text-fill: #b0b0b0; -fx-font-size: 12px;");
+        feedbackLabel.getStyleClass().add("feedback-status");
         AudioManager.setStatusListener(message -> Platform.runLater(() -> updateStatus(message)));
         ObsManager.getInstance().setStatusListener(
                 message -> Platform.runLater(() -> updateStatus(message)));
-        picoStatusLabel = new javafx.scene.control.Label("Pico: Verbindung wird aufgebaut …");
-        picoStatusLabel.setStyle("-fx-text-fill: #ffd166; -fx-font-size: 12px;");
+        picoStatusLabel = new Label("Pico");
+        picoStatusLabel.getStyleClass().add("pico-status-label");
+        picoStatusIndicator = new Circle(4, Color.web("#ffd166"));
+        HBox picoStatus = new HBox(6, picoStatusIndicator, picoStatusLabel);
+        picoStatus.setAlignment(Pos.CENTER);
+        picoStatus.getStyleClass().add("pico-status");
 
-        HBox topBar = new HBox(16, statusLabel, feedbackLabel, picoStatusLabel);
-        topBar.setAlignment(Pos.CENTER);
-        topBar.setStyle("-fx-background-color: #1a1a1a;");
-        topBar.setPrefHeight(40);
+        HBox topBar = new HBox(16, statusLabel, feedbackLabel, picoStatus);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.getStyleClass().add("status-bar");
+        HBox.setHgrow(statusLabel, Priority.ALWAYS);
+        HBox.setHgrow(feedbackLabel, Priority.ALWAYS);
 
         profileSelector = new ComboBox<>();
         pageSelector = new ComboBox<>();
+        previousPageButton = new Button("‹");
+        nextPageButton = new Button("›");
+        pageIndicatorLabel = new Label();
+        previousPageButton.getStyleClass().add("page-navigation-button");
+        nextPageButton.getStyleClass().add("page-navigation-button");
+        previousPageButton.setTooltip(new javafx.scene.control.Tooltip("Zur vorherigen Seite wechseln"));
+        nextPageButton.setTooltip(new javafx.scene.control.Tooltip("Zur nächsten Seite wechseln"));
+        previousPageButton.setOnAction(event -> {
+            int pageCount = MenuManager.getActiveProfile().getPages().size();
+            if (pageCount > 1) {
+                int previousPage = (MenuManager.getDeckState().getActivePageIndex() - 1 + pageCount) % pageCount;
+                MenuManager.setActivePage(previousPage);
+            }
+        });
+        nextPageButton.setOnAction(event -> {
+            int pageCount = MenuManager.getActiveProfile().getPages().size();
+            if (pageCount > 1) {
+                int nextPage = (MenuManager.getDeckState().getActivePageIndex() + 1) % pageCount;
+                MenuManager.setActivePage(nextPage);
+            }
+        });
         Button addProfileButton = new Button("+ Profil");
+        Button renameProfileButton = new Button("Profil umbenennen");
+        Button deleteProfileButton = new Button("Profil löschen");
         Button addPageButton = new Button("+ Seite");
-        HBox deckToolbar = new HBox(8,
+        Button renamePageButton = new Button("Seite umbenennen");
+        Button deletePageButton = new Button("Seite löschen");
+        HBox profileToolbar = new HBox(8,
                 new Label("Profil"), profileSelector,
                 addProfileButton,
+                renameProfileButton,
+                deleteProfileButton);
+        HBox pageToolbar = new HBox(8,
                 new Label("Seite"), pageSelector,
-                addPageButton);
-        deckToolbar.setAlignment(Pos.CENTER);
-        deckToolbar.setStyle("-fx-background-color: #181818;");
+                addPageButton,
+                renamePageButton,
+                deletePageButton);
+        VBox deckToolbar = new VBox(4, profileToolbar, pageToolbar);
+        profileToolbar.setAlignment(Pos.CENTER);
+        pageToolbar.setAlignment(Pos.CENTER);
+        profileToolbar.getStyleClass().addAll("deck-toolbar-row", "profile-toolbar");
+        pageToolbar.getStyleClass().addAll("deck-toolbar-row", "page-toolbar");
+        profileSelector.getStyleClass().add("deck-selector");
+        pageSelector.getStyleClass().add("deck-selector");
+        addProfileButton.getStyleClass().add("toolbar-primary");
+        addPageButton.getStyleClass().add("toolbar-primary");
+        renameProfileButton.getStyleClass().add("toolbar-secondary");
+        deleteProfileButton.getStyleClass().add("toolbar-secondary");
+        renamePageButton.getStyleClass().add("toolbar-secondary");
+        deletePageButton.getStyleClass().add("toolbar-secondary");
+        deckToolbar.getStyleClass().add("deck-toolbar");
         mainRoot.setTop(new VBox(topBar, deckToolbar));
 
         profileSelector.setOnAction(event -> {
@@ -90,14 +145,19 @@ public class HelloApplication extends Application {
             }
         });
         addProfileButton.setOnAction(event -> promptForProfile());
+        renameProfileButton.setOnAction(event -> promptToRenameProfile());
+        deleteProfileButton.setOnAction(event -> confirmDeleteProfile());
         addPageButton.setOnAction(event -> promptForPage());
+        renamePageButton.setOnAction(event -> promptToRenamePage());
+        deletePageButton.setOnAction(event -> confirmDeletePage());
 
-        mainRoot.setStyle("-fx-background-color: #121212;");
+        mainRoot.getStyleClass().add("app-shell");
 
         GridPane grid = new GridPane();
-        grid.setHgap(20);
-        grid.setVgap(20);
+        grid.setHgap(14);
+        grid.setVgap(14);
         grid.setAlignment(Pos.CENTER);
+        grid.getStyleClass().add("deck-grid");
 
         int index = 0;
 
@@ -112,20 +172,27 @@ public class HelloApplication extends Application {
             }
         }
 
-        mainRoot.setCenter(grid);
+        HBox pageNavigation = new HBox(8, previousPageButton, pageIndicatorLabel, nextPageButton);
+        pageNavigation.setAlignment(Pos.CENTER_RIGHT);
+        previousPageButton.setPrefSize(32, 30);
+        nextPageButton.setPrefSize(32, 30);
+        VBox deckArea = new VBox(12, grid, pageNavigation);
+        deckArea.setAlignment(Pos.CENTER);
+        deckArea.setPadding(new Insets(14, 18, 14, 26));
+        mainRoot.setCenter(deckArea);
 
 
         // ===== CUSTOM VERTICAL SLIDER =====
 
-        sliderBackground = new Rectangle(30, 250);
-        sliderBackground.setArcWidth(20);
-        sliderBackground.setArcHeight(20);
-        sliderBackground.setFill(Color.web("#1a1a1a"));
+        sliderBackground = new Rectangle(14, 260);
+        sliderBackground.setArcWidth(14);
+        sliderBackground.setArcHeight(14);
+        sliderBackground.setFill(Color.web("#292b2f"));
 
-        sliderFill = new Rectangle(30, 0);
-        sliderFill.setArcWidth(20);
-        sliderFill.setArcHeight(20);
-        sliderFill.setFill(Color.web("#00ffaa"));
+        sliderFill = new Rectangle(14, 0);
+        sliderFill.setArcWidth(14);
+        sliderFill.setArcHeight(14);
+        sliderFill.setFill(Color.web("#00a8e0"));
 
         // Stack damit fill von unten wächst
         StackPane sliderPane = new StackPane(sliderBackground, sliderFill);
@@ -133,17 +200,21 @@ public class HelloApplication extends Application {
 
         VBox sliderBox = new VBox(sliderPane);
         sliderBox.setAlignment(Pos.CENTER);
-        sliderBox.setPrefWidth(100);
+        sliderBox.setPrefWidth(46);
+        sliderBox.getStyleClass().add("slider-rail");
+        BorderPane.setMargin(sliderBox, new Insets(24, 24, 24, 0));
 
         mainRoot.setRight(sliderBox);
 
 
-        Scene scene = new Scene(mainRoot, 550, 400);
+        Scene scene = new Scene(mainRoot, 780, 610);
         scene.getStylesheets().add(
                 getClass().getResource("/style.css").toExternalForm()
         );
         stage.setTitle("StreamDeck");
         stage.setScene(scene);
+        stage.setMinWidth(700);
+        stage.setMinHeight(560);
         stage.setAlwaysOnTop(true);
         stage.setOnCloseRequest(event -> stopSerial());
         stage.show();
@@ -182,6 +253,11 @@ public class HelloApplication extends Application {
                 .map(page -> page.getName()).toList());
         instance.pageSelector.getSelectionModel().select(
                 MenuManager.getDeckState().getActivePageIndex());
+        int pageCount = MenuManager.getActiveProfile().getPages().size();
+        int activePage = MenuManager.getDeckState().getActivePageIndex();
+        instance.pageIndicatorLabel.setText("Seite " + (activePage + 1) + " / " + pageCount);
+        instance.previousPageButton.setDisable(pageCount <= 1);
+        instance.nextPageButton.setDisable(pageCount <= 1);
         instance.refreshingDeckSelectors = false;
     }
 
@@ -198,6 +274,35 @@ public class HelloApplication extends Application {
         });
     }
 
+    private void promptToRenameProfile() {
+        TextInputDialog dialog = new TextInputDialog(MenuManager.getActiveProfile().getName());
+        dialog.initOwner(mainStage);
+        dialog.setTitle("Profil umbenennen");
+        dialog.setHeaderText("Aktives Profil umbenennen");
+        dialog.setContentText("Neuer Name:");
+        dialog.showAndWait().ifPresent(name -> {
+            if (!MenuManager.renameActiveProfile(name)) {
+                updateStatus("Profilname ist leer oder bereits vergeben.");
+            }
+        });
+    }
+
+    private void confirmDeleteProfile() {
+        String profileName = MenuManager.getActiveProfile().getName();
+        if (MenuManager.getProfiles().size() <= 1) {
+            updateStatus("Das letzte Profil kann nicht gelöscht werden.");
+            return;
+        }
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                "Profil „" + profileName + "“ und alle darin enthaltenen Seiten löschen?",
+                ButtonType.CANCEL, ButtonType.OK);
+        confirmation.initOwner(mainStage);
+        confirmation.setTitle("Profil löschen");
+        confirmation.setHeaderText("Aktives Profil löschen");
+        confirmation.showAndWait().filter(ButtonType.OK::equals).ifPresent(button ->
+                MenuManager.deleteActiveProfile());
+    }
+
     private void promptForPage() {
         TextInputDialog dialog = new TextInputDialog();
         dialog.initOwner(mainStage);
@@ -209,6 +314,35 @@ public class HelloApplication extends Application {
                 updateStatus("Seitenname ist leer oder im Profil bereits vergeben.");
             }
         });
+    }
+
+    private void promptToRenamePage() {
+        TextInputDialog dialog = new TextInputDialog(MenuManager.getActivePage().getName());
+        dialog.initOwner(mainStage);
+        dialog.setTitle("Seite umbenennen");
+        dialog.setHeaderText("Aktive Seite umbenennen");
+        dialog.setContentText("Neuer Name:");
+        dialog.showAndWait().ifPresent(name -> {
+            if (!MenuManager.renameActivePage(name)) {
+                updateStatus("Seitenname ist leer oder im Profil bereits vergeben.");
+            }
+        });
+    }
+
+    private void confirmDeletePage() {
+        String pageName = MenuManager.getActivePage().getName();
+        if (MenuManager.getActiveProfile().getPages().size() <= 1) {
+            updateStatus("Die letzte Seite eines Profils kann nicht gelöscht werden.");
+            return;
+        }
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                "Seite \u201e" + pageName + "\u201c und alle darin enthaltenen Buttons löschen?",
+                ButtonType.CANCEL, ButtonType.OK);
+        confirmation.initOwner(mainStage);
+        confirmation.setTitle("Seite löschen");
+        confirmation.setHeaderText("Aktive Seite löschen");
+        confirmation.showAndWait().filter(ButtonType.OK::equals).ifPresent(button ->
+                MenuManager.deleteActivePage());
     }
 
     private void startSerial() {
@@ -242,10 +376,10 @@ public class HelloApplication extends Application {
     }
 
     private void updatePicoStatus(String status) {
-        picoStatusLabel.setText(status);
-        picoStatusLabel.setStyle(status.startsWith("Pico verbunden")
-                ? "-fx-text-fill: #00ffaa; -fx-font-size: 12px;"
-                : "-fx-text-fill: #ffd166; -fx-font-size: 12px;");
+        boolean connected = status.startsWith("Pico verbunden");
+        picoStatusIndicator.setFill(Color.web(connected ? "#00ffaa" : "#ffd166"));
+        picoStatusLabel.setTooltip(new javafx.scene.control.Tooltip(
+                connected ? "Pico verbunden" : "Pico nicht verbunden"));
     }
 
     private void stopSerial() {
