@@ -2,6 +2,8 @@
 
 Eine Windows-Anwendung mit JavaFX als konfigurierbares Stream Deck für Apps, Audio, Spotify und OBS. Die Anwendung kann mit einem Raspberry Pi Pico über eine zeilenbasierte USB-Seriell-Verbindung genutzt werden.
 
+dies ist v1. V2 wird in kürze auch nachgetragen
+
 ## Funktionen
 
 - 4×3-Button-Raster mit eigenen Icons und verschachtelten Ordnern
